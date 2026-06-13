@@ -11,7 +11,7 @@ import {
 import zonoLogo from "../../zono.png";
 import refImage from "./REF.jpg";
 import desImage from "./DES.jpg";
-import zonoImage from "./ZONO.jpg";
+import zonoImage from "./ZONO2.jpg";
 import amistedImage from "./AMISTED.jpg";
 
 interface PartnerStore {
