@@ -13,6 +13,7 @@ import refImage from "./REF.jpg";
 import desImage from "./DES.jpg";
 import zonoImage from "./ZONO2.jpg";
 import amistedImage from "./AMISTED.jpg";
+import yudaiImage from "./yudai-seikotsuin.webp";
 
 interface PartnerStore {
   id: string;
@@ -88,6 +89,23 @@ export default function PartnerServicesView() {
       color: "text-rose-600 bg-rose-50 border-rose-200",
       bgColor: "bg-rose-500",
       imageUrl: amistedImage,
+    },
+    {
+      id: "store-5",
+      name: "ゆうだい整骨院",
+      category: "整骨院・整体",
+      badge: "会員限定",
+      description:
+        "日根野イオンの中にあるゆうだい整骨院の初回体験が64％OFFの3,980円になります。\n\n【内訳】\nAI分析カウンセリング（3,300円）\n初回全身整体（7,700円）\nさらに電磁パルスマシンを無料体験できます。",
+      benefit: "初回特別価格 11,000円 → 3,980円（64％OFF）\n電磁パルスマシン体験無料",
+      howToUse:
+        "優待のご利用時に、こちらの会員画面を提示するか、会員カードをご提示ください。",
+      location: "〒598-0021 大阪府泉佐野市日根野2496-1\nイオンモール日根野 2F",
+      hours: "10:00〜19:00\n土曜日：10:00〜15:00\n定休日：水曜日・日曜日",
+      icon: "🦴",
+      color: "text-teal-600 bg-teal-50 border-teal-200",
+      bgColor: "bg-teal-500",
+      imageUrl: yudaiImage,
     },
     {
       id: "store-4",
