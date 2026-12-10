@@ -21,7 +21,26 @@ export default function MemberList() {
   const [error, setError] = useState('');
   const [isCreating, setIsCreating] = useState(false);
 
-  const filteredMembers = members.filter(m => m.name.includes(search) || m.email.includes(search));
+  const filteredMembers = members
+    .filter(m => m.name.includes(search) || m.email.includes(search))
+    .sort((a, b) => {
+      const aMemberId = a.memberId?.trim() ?? '';
+      const bMemberId = b.memberId?.trim() ?? '';
+
+      // 会員番号が空の会員は最後に表示する
+      if (!aMemberId) return bMemberId ? 1 : a.name.localeCompare(b.name, 'ja');
+      if (!bMemberId) return -1;
+
+      const aNumber = Number(aMemberId);
+      const bNumber = Number(bMemberId);
+      const bothNumeric = Number.isFinite(aNumber) && Number.isFinite(bNumber);
+
+      const comparison = bothNumeric
+        ? aNumber - bNumber
+        : aMemberId.localeCompare(bMemberId, 'ja', { numeric: true });
+
+      return comparison || a.name.localeCompare(b.name, 'ja');
+    });
 
   const handleAddMember = async () => {
     if(!newName || !newEmail || newPassword.length < 6) return;
