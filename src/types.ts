@@ -44,7 +44,8 @@ export interface MealRecord {
   userId: string;
   date: string; // YYYY-MM-DD
   foodName: string;
-  amount: number; // grams
+  amount: number; // grams for ingredients, serving count for custom meals
+  unit?: string; // e.g. "g" or "食"
   calories: number;
   protein: number;
   fat: number;
