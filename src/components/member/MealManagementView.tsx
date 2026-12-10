@@ -33,9 +33,15 @@ export default function MealManagementView() {
 
   const [showAddMeal, setShowAddMeal] = useState(false);
   const [showCustomFoodForm, setShowCustomFoodForm] = useState(false);
+  const [showQuickMealForm, setShowQuickMealForm] = useState(false);
   const [foodSearch, setFoodSearch] = useState('');
   const [selectedFood, setSelectedFood] = useState<typeof FOOD_DATABASE[0] | null>(null);
   const [amount, setAmount] = useState<number>(100);
+  const [quickMealName, setQuickMealName] = useState('');
+  const [quickMealCalories, setQuickMealCalories] = useState('');
+  const [quickMealProtein, setQuickMealProtein] = useState('');
+  const [quickMealFat, setQuickMealFat] = useState('');
+  const [quickMealCarbs, setQuickMealCarbs] = useState('');
 
   // Custom Food Form State
   const [showSettings, setShowSettings] = useState(false);
@@ -67,17 +73,46 @@ export default function MealManagementView() {
   };
 
   const handleSaveCustomFood = () => {
-    if (!cfName || !cfCalories) return;
+    const name = cfName.trim();
+    const calories = Number(cfCalories);
+    if (!name || !cfCalories || !Number.isFinite(calories) || calories < 0) return;
     addCustomFood({
-      name: cfName,
-      calories: Number(cfCalories),
+      name,
+      calories,
       protein: Number(cfProtein || 0),
       fat: Number(cfFat || 0),
       carbs: Number(cfCarbs || 0),
     });
     setCfName(''); setCfCalories(''); setCfProtein(''); setCfFat(''); setCfCarbs('');
     setShowCustomFoodForm(false);
-    setFoodSearch(cfName);
+    setFoodSearch(name);
+  };
+
+  const handleAddQuickMeal = () => {
+    const name = quickMealName.trim();
+    const calories = Number(quickMealCalories);
+    if (!currentUser || !name || !quickMealCalories || !Number.isFinite(calories) || calories < 0) return;
+
+    addMeal({
+      id: `m_${Date.now()}`,
+      userId: currentUser.id,
+      date: selectedDate,
+      foodName: name,
+      amount: 1,
+      unit: '食',
+      calories: Math.round(calories),
+      protein: Number(quickMealProtein || 0),
+      fat: Number(quickMealFat || 0),
+      carbs: Number(quickMealCarbs || 0),
+      type: 'lunch',
+    });
+    setQuickMealName('');
+    setQuickMealCalories('');
+    setQuickMealProtein('');
+    setQuickMealFat('');
+    setQuickMealCarbs('');
+    setShowQuickMealForm(false);
+    setShowAddMeal(false);
   };
 
   const allFoods = [...customFoods, ...FOOD_DATABASE];
@@ -148,7 +183,7 @@ export default function MealManagementView() {
               <Card key={meal.id} className="border-gray-200 shadow-sm">
                 <CardContent className="p-4 flex justify-between items-center">
                   <div>
-                    <h3 className="font-semibold text-gray-900">{meal.foodName} <span className="text-xs font-normal text-gray-500 ml-1">{meal.amount}g</span></h3>
+                    <h3 className="font-semibold text-gray-900">{meal.foodName} <span className="text-xs font-normal text-gray-500 ml-1">{meal.amount}{meal.unit || 'g'}</span></h3>
                     <div className="text-xs text-gray-500 mt-1 flex space-x-3">
                       <span>P: {meal.protein}g</span>
                       <span>F: {meal.fat}g</span>
@@ -176,8 +211,8 @@ export default function MealManagementView() {
         <div className="fixed inset-0 z-50 bg-black/60 flex flex-col items-center justify-center p-4 backdrop-blur-sm">
           <Card className="w-full max-w-sm max-h-[90vh] flex flex-col shadow-xl">
             <CardHeader className="pb-3 flex-shrink-0 flex flex-row items-center justify-between border-b border-gray-100">
-              <CardTitle>{showCustomFoodForm ? 'オリジナル食品の登録' : '食事を追加'}</CardTitle>
-              <button onClick={() => {setShowAddMeal(false); setShowCustomFoodForm(false);}} className="text-gray-400 hover:text-gray-900">×</button>
+              <CardTitle>{showCustomFoodForm ? 'マイ食品を登録' : showQuickMealForm ? '食事名とカロリーを入力' : '食事を追加'}</CardTitle>
+              <button onClick={() => {setShowAddMeal(false); setShowCustomFoodForm(false); setShowQuickMealForm(false);}} className="text-gray-400 hover:text-gray-900">×</button>
             </CardHeader>
             <CardContent className="flex-1 overflow-y-auto pt-4 space-y-4">
               {showCustomFoodForm ? (
@@ -188,6 +223,7 @@ export default function MealManagementView() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-xs text-gray-500">100gあたりのカロリー (kcal)</label>
+                    <p className="text-[11px] text-gray-400">登録するとマイ食品に保存され、次回から検索して使えます。</p>
                     <input type="number" value={cfCalories} onChange={e => setCfCalories(e.target.value)} className="w-full bg-white border border-gray-200 rounded p-2 text-sm text-gray-900 focus:border-gray-900 outline-none" />
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -209,6 +245,36 @@ export default function MealManagementView() {
                     <Button className="w-full" onClick={handleSaveCustomFood} disabled={!cfName || !cfCalories}>登録</Button>
                   </div>
                 </div>
+              ) : showQuickMealForm ? (
+                <div className="space-y-4">
+                  <p className="text-xs text-gray-500">食事名と1食分のカロリーを入力してください。PFCは分かる場合だけ入力できます。</p>
+                  <div className="space-y-2">
+                    <label className="text-sm text-gray-700">食事名</label>
+                    <input type="text" value={quickMealName} onChange={e => setQuickMealName(e.target.value)} placeholder="例：コンビニのお弁当" className="w-full bg-white border border-gray-200 rounded p-2 text-sm text-gray-900 outline-none focus:border-gray-900" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm text-gray-700">1食分のカロリー (kcal)</label>
+                    <input type="number" min="0" step="1" value={quickMealCalories} onChange={e => setQuickMealCalories(e.target.value)} placeholder="例：520" className="w-full bg-white border border-gray-200 rounded p-2 text-sm text-gray-900 outline-none focus:border-gray-900" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="space-y-2">
+                      <label className="text-xs text-gray-500">P (g・任意)</label>
+                      <input type="number" min="0" step="0.1" value={quickMealProtein} onChange={e => setQuickMealProtein(e.target.value)} className="w-full bg-white border border-gray-200 rounded p-2 text-sm text-gray-900 outline-none focus:border-gray-900" />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs text-gray-500">F (g・任意)</label>
+                      <input type="number" min="0" step="0.1" value={quickMealFat} onChange={e => setQuickMealFat(e.target.value)} className="w-full bg-white border border-gray-200 rounded p-2 text-sm text-gray-900 outline-none focus:border-gray-900" />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs text-gray-500">C (g・任意)</label>
+                      <input type="number" min="0" step="0.1" value={quickMealCarbs} onChange={e => setQuickMealCarbs(e.target.value)} className="w-full bg-white border border-gray-200 rounded p-2 text-sm text-gray-900 outline-none focus:border-gray-900" />
+                    </div>
+                  </div>
+                  <div className="flex space-x-2 pt-2">
+                    <Button variant="outline" className="w-full" onClick={() => setShowQuickMealForm(false)}>戻る</Button>
+                    <Button className="w-full" onClick={handleAddQuickMeal} disabled={!quickMealName.trim() || !quickMealCalories}>食事を記録</Button>
+                  </div>
+                </div>
               ) : !selectedFood ? (
                 <>
                   <div className="flex space-x-2">
@@ -220,9 +286,13 @@ export default function MealManagementView() {
                       className="flex-1 w-full bg-white border border-gray-200 rounded p-2 text-sm text-gray-900 focus:border-gray-900 outline-none"
                     />
                   </div>
-                  <Button variant="outline" className="w-full text-xs box-border" onClick={() => setShowCustomFoodForm(true)}>＋ マイ食品を登録</Button>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <Button variant="outline" className="w-full text-xs box-border" onClick={() => setShowCustomFoodForm(true)}>＋ マイ食品を登録</Button>
+                    <Button variant="outline" className="w-full text-xs box-border" onClick={() => setShowQuickMealForm(true)}>＋ 食事名とカロリーを入力</Button>
+                  </div>
+                  <p className="text-xs text-gray-500">食材は100gあたりの目安です。選択後に食べた量を入力できます。</p>
                   <div className="max-h-60 overflow-y-auto space-y-1 mt-2">
-                    {filteredFoods.slice(0, 20).map((f, i) => (
+                    {filteredFoods.map((f, i) => (
                       <button 
                         key={f.name + i}
                         onClick={() => setSelectedFood(f)}
@@ -232,6 +302,9 @@ export default function MealManagementView() {
                         <span className="text-xs text-gray-400">{f.calories} kcal</span>
                       </button>
                     ))}
+                    {filteredFoods.length === 0 && (
+                      <p className="px-3 py-6 text-center text-sm text-gray-400">食材が見つかりません。食事名とカロリーを直接入力できます。</p>
+                    )}
                   </div>
                 </>
               ) : (
